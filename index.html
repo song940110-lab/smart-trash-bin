@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f7f2">
+  <title>桶況｜智慧垃圾桶</title>
+  <style>
+    :root{color-scheme:light;--ink:#14251f;--muted:#74817a;--green:#267657;--mint:#e8f3eb;--line:#e5ebe6;--paper:#f4f7f2;--white:#fff;--amber:#9a6414;--red:#bd4a38}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    main{width:min(100%,520px);margin:auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;margin:3px 0 25px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:15px;background:var(--green);color:white;display:grid;place-items:center;font-size:22px}.eyebrow{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:750}.brand-name{font-size:16px;font-weight:800;margin-top:2px}.icon-button{border:1px solid var(--line);background:#fff;border-radius:14px;width:42px;height:42px;color:var(--ink);font-size:18px}
+    .intro{margin-bottom:17px}.intro h1{font-size:27px;letter-spacing:-.04em;margin:0 0 5px}.intro p{font-size:13px;color:var(--muted);margin:0}
+    .hero{position:relative;overflow:hidden;border-radius:27px;background:#e5f1e8;padding:22px 21px 20px;min-height:244px}.hero:after{content:"";position:absolute;right:-35px;top:11px;width:175px;height:175px;border:1px solid rgba(38,118,87,.12);border-radius:50%;box-shadow:0 0 0 22px rgba(38,118,87,.035),0 0 0 46px rgba(38,118,87,.025)}.status-top{position:relative;z-index:1;display:flex;align-items:center;gap:8px;font-size:12px;color:#50675a;font-weight:650}.dot{width:8px;height:8px;border-radius:50%;background:#91a097}.dot.good{background:#3eaa72;box-shadow:0 0 0 4px rgba(62,170,114,.13)}.dot.full{background:#df6250;box-shadow:0 0 0 4px rgba(223,98,80,.13)}.hero h2{position:relative;z-index:1;font-size:30px;letter-spacing:-.055em;margin:20px 0 4px}.hero .hint{position:relative;z-index:1;margin:0;font-size:13px;color:#65766a}.hero-bottom{position:relative;z-index:1;margin-top:22px;display:flex;align-items:end;justify-content:space-between}.distance-label{font-size:11px;color:#6b7e70}.distance{font-size:31px;letter-spacing:-.05em;font-weight:760;margin-top:2px}.distance small{font-size:13px;letter-spacing:0;font-weight:600;color:#66786c}.meter{width:105px;height:7px;border-radius:9px;background:rgba(38,118,87,.13);overflow:hidden;margin-bottom:7px}.meter span{height:100%;display:block;width:0;background:var(--green);border-radius:9px;transition:width .4s,background .3s}.full-state .meter span{background:var(--red)}.full-state.hero{background:#faeae5}.full-state .status-top,.full-state .hero .hint{color:#856158}.full-state .hero h2{color:#a33e31}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:15px}.card-label{font-size:11px;color:var(--muted);font-weight:650}.card-value{font-size:15px;font-weight:750;margin-top:8px}.card-sub{font-size:11px;color:var(--muted);margin-top:4px}.signal{display:inline-block;width:7px;height:7px;background:#d59b43;border-radius:50%;margin-right:5px}.card-icon{float:right;color:#537667;font-size:17px}
+    .notify-card{margin-top:13px;background:white;border:1px solid var(--line);border-radius:20px;padding:15px;display:flex;gap:12px;align-items:center}.bell{display:grid;place-items:center;background:#f0f5ef;width:38px;height:38px;border-radius:13px;font-size:17px}.notify-copy{flex:1}.notify-title{font-size:13px;font-weight:750}.notify-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}.toggle{border:0;width:47px;height:28px;border-radius:99px;background:#d9dfda;padding:3px;transition:.2s;flex:none}.toggle span{display:block;background:white;width:22px;height:22px;border-radius:50%;box-shadow:0 1px 3px #0002;transition:transform .2s}.toggle.on{background:var(--green)}.toggle.on span{transform:translateX(19px)}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 10px}.section-head strong{font-size:14px}.section-head span{font-size:11px;color:var(--muted)}.connection{background:white;border:1px solid var(--line);border-radius:20px;padding:15px}.connection p{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 12px}.input-row{display:flex;gap:8px}.input-row input{min-width:0;flex:1;border:1px solid var(--line);background:#fafcf9;border-radius:12px;padding:11px 12px;font:inherit;font-size:12px;color:var(--ink);outline:none}.input-row input:focus{border-color:#78aa8b}.button{border:0;border-radius:12px;background:var(--green);color:white;font:inherit;font-size:12px;font-weight:750;padding:0 15px;white-space:nowrap}.demo-row{display:flex;gap:8px;margin-top:9px}.ghost{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:white;color:#59675f;font:inherit;font-size:11px}.activity{border-top:1px solid var(--line);padding-top:12px;margin-top:13px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}.activity b{color:#496356;font-weight:650}.foot{font-size:10px;color:#929c95;text-align:center;margin-top:18px;line-height:1.55}#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#14251f;color:white;border-radius:14px;padding:12px 16px;font-size:12px;box-shadow:0 8px 28px #173c2b33;transition:.25s;max-width:calc(100vw - 36px);z-index:4}#toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(min-width:600px){main{padding-top:36px}.hero{min-height:260px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><div class="brand"><div class="logo">♻</div><div><div class="eyebrow">SMART BIN</div><div class="brand-name">桶況</div></div></div><button class="icon-button" id="refresh" aria-label="重新整理">↻</button></header>
+  <section class="intro"><h1>垃圾桶狀態</h1><p>掌握目前空間，滿載時收到提醒。</p></section>
+  <section class="hero" id="hero" aria-live="polite">
+    <div class="status-top"><span class="dot" id="dot"></span><span id="connection-label">尚未連線</span></div>
+    <h2 id="status-title">等待裝置資料</h2><p class="hint" id="status-hint">連接 ESP32 後會在這裡顯示桶況</p>
+    <div class="hero-bottom"><div><div class="distance-label">感測器距離</div><div class="distance"><span id="distance">--</span> <small>cm</small></div></div><div><div class="distance-label" style="text-align:right;margin-bottom:8px">接近滿載門檻</div><div class="meter"><span id="meter-fill"></span></div></div></div>
+  </section>
+  <section class="grid"><div class="card"><span class="card-icon">◷</span><div class="card-label">最後更新</div><div class="card-value" id="last-update">尚無資料</div><div class="card-sub">每 2 秒檢查一次</div></div><div class="card"><span class="card-icon">⌁</span><div class="card-label">裝置連線</div><div class="card-value" id="device-status"><span class="signal"></span>等待連線</div><div class="card-sub">ESP32 智慧垃圾桶</div></div></section>
+  <section class="notify-card"><div class="bell">♧</div><div class="notify-copy"><div class="notify-title">滿載通知</div><div class="notify-sub" id="notify-text">開啟後，桶況變成滿載時送出瀏覽器通知</div></div><button class="toggle" id="notify-toggle" aria-label="開啟通知"><span></span></button></section>
+  <div class="section-head"><strong>連線方式比較</strong><span>一次使用一種</span></div>
+  <section class="connection"><p><b>BLE 直連</b>：手機需支援 Web Bluetooth，Chrome/Edge 通常可用；連線期間收到狀態。<br><b>Wi‑Fi</b>：手機與 ESP32 在同一網路，透過狀態 API 更新。</p><div class="input-row"><button class="button" id="ble-connect" style="min-height:42px">用 BLE 連線</button><button class="ghost" id="disconnect">中斷連線</button></div><div class="input-row" style="margin-top:9px"><input id="endpoint" type="url" inputmode="url" placeholder="http://ESP32_IP/status" autocomplete="url"><button class="button" id="connect">用 Wi‑Fi 連線</button></div><div class="demo-row"><button class="ghost" id="demo-space">預覽有空間</button><button class="ghost" id="demo-full">預覽滿載通知</button></div><div class="activity"><span id="activity-text">尚未連線到裝置</span><b id="threshold-label">門檻 10 cm</b></div></section>
+  <div class="foot">通知需允許瀏覽器通知權限。頁面關閉時的推播通知需另接 HTTPS 推播服務。</div>
+</main><div id="toast" role="status"></div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { full: null, distance: null, source: 'none', timer: null, notify: false, threshold: 10, bleDevice: null, bleChar: null };
+  const savedEndpoint = localStorage.getItem('bin-endpoint');
+  if (savedEndpoint) $('endpoint').value = savedEndpoint;
+  $('threshold-label').textContent = `門檻 ${state.threshold} cm`;
+
+  function toast(message) {
+    $('toast').textContent = message; $('toast').classList.add('show');
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+  }
+  function clockText(date = new Date()) { return date.toLocaleTimeString('zh-TW', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }
+  function render({distance, full, source = state.source, error = false}) {
+    const oldFull = state.full;
+    state.source = source;
+    if (error) {
+      $('connection-label').textContent = '連線中斷'; $('dot').className = 'dot'; $('device-status').innerHTML = '<span class="signal"></span>無回應';
+      $('activity-text').textContent = '無法取得裝置資料，請確認網址與網路';
+      return;
+    }
+    state.distance = Number.isFinite(Number(distance)) ? Number(distance) : null;
+    state.full = Boolean(full);
+    $('distance').textContent = state.distance === null ? '--' : state.distance.toFixed(1);
+    $('hero').classList.toggle('full-state', state.full);
+    $('status-title').textContent = state.full ? '垃圾桶已滿' : '垃圾桶尚有空間';
+    $('status-hint').textContent = state.full ? '請安排清理，避免垃圾溢出。' : '目前還有空間，可以繼續使用。';
+    $('dot').className = `dot ${state.full ? 'full' : 'good'}`;
+    $('connection-label').textContent = source === 'demo' ? '展示模式' : '裝置已連線';
+    $('device-status').textContent = source === 'demo' ? '展示資料' : '連線正常';
+    const fill = state.distance === null ? 0 : Math.max(0, Math.min(100, (1 - state.distance / 40) * 100));
+    $('meter-fill').style.width = `${fill}%`;
+    $('last-update').textContent = clockText();
+    $('activity-text').textContent = state.full ? '目前桶況：已滿' : '目前桶況：尚有空間';
+    if (oldFull === false && state.full && state.notify) sendNotification();
+    if (oldFull === null && state.full && state.notify) sendNotification();
+  }
+  function sendNotification() {
+    toast('垃圾桶已滿，請安排清理');
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification('垃圾桶已滿', {body:'請安排清理，避免垃圾溢出。', tag:'smart-bin-full'}); } catch (_) {}
+    }
+    if (navigator.vibrate) navigator.vibrate([120, 70, 120]);
+  }
+  function parsePayload(data) {
+    const distance = data.distance_cm ?? data.distance ?? data.distanceCm;
+    const full = data.full ?? data.isFull ?? data.is_full ?? (Number.isFinite(Number(distance)) && Number(distance) <= state.threshold);
+    if (typeof full !== 'boolean' || !Number.isFinite(Number(distance))) throw new Error('JSON 缺少距離或滿載狀態');
+    return {distance:Number(distance), full};
+  }
+  async function poll() {
+    const url = $('endpoint').value.trim(); if (!url) return;
+    try {
+      const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(4500)});
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = parsePayload(await response.json()); render({...data, source:'device'});
+    } catch (err) { render({error:true}); $('activity-text').textContent = `讀取失敗：${err.message}`; }
+  }
+  $('ble-connect').addEventListener('click', async () => {
+    try {
+      if (!navigator.bluetooth) throw new Error('此瀏覽器不支援 Web Bluetooth，請用 Android Chrome 或桌面 Chrome/Edge 的 HTTPS 網頁');
+      clearInterval(state.timer);
+      // ESP32 BLE 需提供此 UUID 特徵值，內容為 UTF-8 JSON：{"distance_cm":18.4,"full":false}
+      const service = await navigator.bluetooth.requestDevice({filters:[{namePrefix:'SmartBin'}],optionalServices:['7c2a0001-6d5b-4a8c-9b2e-5a0c00000001']});
+      state.bleDevice = service; service.addEventListener('gattserverdisconnected', () => { $('activity-text').textContent = 'BLE 已中斷'; $('connection-label').textContent = '連線中斷'; });
+      const server = await service.gatt.connect();
+      const svc = await server.getPrimaryService('7c2a0001-6d5b-4a8c-9b2e-5a0c00000001');
+      state.bleChar = await svc.getCharacteristic('7c2a0002-6d5b-4a8c-9b2e-5a0c00000001');
+      state.bleChar.addEventListener('characteristicvaluechanged', e => {
+        try { render({...parsePayload(JSON.parse(new TextDecoder().decode(e.target.value))), source:'device'}); }
+        catch (err) { $('activity-text').textContent = `BLE 資料格式錯誤：${err.message}`; }
+      });
+      await state.bleChar.startNotifications();
+      render({...parsePayload(JSON.parse(new TextDecoder().decode(await state.bleChar.readValue()))),source:'device'});
+      $('activity-text').textContent = 'BLE 已連線，接收即時更新'; toast('BLE 連線成功');
+    } catch (err) { toast(err.message || 'BLE 連線失敗'); }
+  });
+  $('disconnect').addEventListener('click', () => { clearInterval(state.timer); if (state.bleDevice?.gatt?.connected) state.bleDevice.gatt.disconnect(); $('activity-text').textContent = '已中斷連線'; $('connection-label').textContent = '尚未連線'; });
+  $('connect').addEventListener('click', () => {
+    const value = $('endpoint').value.trim();
+    if (!value) { toast('請先輸入裝置狀態網址'); $('endpoint').focus(); return; }
+    localStorage.setItem('bin-endpoint', value);
+    clearInterval(state.timer); poll(); state.timer = setInterval(poll, 2000); toast('開始連線裝置');
+  });
+  $('refresh').addEventListener('click', () => { if (state.source === 'device') poll(); else toast('請先連線裝置，或使用下方預覽'); });
+  $('notify-toggle').addEventListener('click', async () => {
+    if (!('Notification' in window)) { toast('此瀏覽器不支援通知'); return; }
+    if (Notification.permission === 'denied') { toast('通知權限已關閉，請到瀏覽器設定中允許'); return; }
+    if (Notification.permission !== 'granted') {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') { toast('尚未允許通知'); return; }
+    }
+    state.notify = !state.notify;
+    $('notify-toggle').classList.toggle('on', state.notify);
+    $('notify-toggle').setAttribute('aria-label', state.notify ? '關閉通知' : '開啟通知');
+    $('notify-text').textContent = state.notify ? '已開啟：桶況變成滿載時提醒你' : '開啟後，桶況變成滿載時送出瀏覽器通知';
+    toast(state.notify ? '滿載通知已開啟' : '滿載通知已關閉');
+  });
+  $('demo-space').addEventListener('click', () => { clearInterval(state.timer); render({distance:28.6,full:false,source:'demo'}); });
+  $('demo-full').addEventListener('click', () => { clearInterval(state.timer); render({distance:7.8,full:true,source:'demo'}); });
+})();
+</script>
+</body>
+</html>
