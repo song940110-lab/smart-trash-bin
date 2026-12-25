@@ -78,6 +78,8 @@
     if (navigator.vibrate) navigator.vibrate([120, 70, 120]);
   }
   function parsePayload(data) {
+    if (data.sensor_enabled === false) throw new Error('ESP32 已連線，但 ECHO 安全鎖尚未啟用；感測器未測距');
+    if (data.distance_cm === null) throw new Error('感測器尚無有效讀值');
     const distance = data.distance_cm ?? data.distance ?? data.distanceCm;
     const full = data.full ?? data.isFull ?? data.is_full ?? (Number.isFinite(Number(distance)) && Number(distance) <= state.threshold);
     if (typeof full !== 'boolean' || !Number.isFinite(Number(distance))) throw new Error('JSON 缺少距離或滿載狀態');
@@ -103,7 +105,7 @@
       state.bleChar = await svc.getCharacteristic('7c2a0002-6d5b-4a8c-9b2e-5a0c00000001');
       state.bleChar.addEventListener('characteristicvaluechanged', e => {
         try { render({...parsePayload(JSON.parse(new TextDecoder().decode(e.target.value))), source:'device'}); }
-        catch (err) { $('activity-text').textContent = `BLE 資料格式錯誤：${err.message}`; }
+        catch (err) { $('activity-text').textContent = err.message; }
       });
       await state.bleChar.startNotifications();
       render({...parsePayload(JSON.parse(new TextDecoder().decode(await state.bleChar.readValue()))),source:'device'});
