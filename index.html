@@ -44,7 +44,7 @@
     clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').classList.remove('show'), 2600);
   }
   function clockText(date = new Date()) { return date.toLocaleTimeString('zh-TW', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }
-  function render({distance, full, threshold, source = state.source, error = false}) {
+  function render({distance, full, threshold, sensorEnabled = true, source = state.source, error = false}) {
     const oldFull = state.full;
     state.source = source;
     if (error) {
@@ -52,24 +52,24 @@
       $('activity-text').textContent = '無法取得裝置資料，請確認網址與網路';
       return;
     }
-    state.distance = Number.isFinite(Number(distance)) ? Number(distance) : null;
-    state.full = Boolean(full);
+    state.distance = distance !== null && Number.isFinite(Number(distance)) ? Number(distance) : null;
+    state.full = sensorEnabled ? Boolean(full) : null;
     if (Number.isFinite(Number(threshold))) state.threshold = Number(threshold);
     $('threshold-input').value = state.threshold;
     $('threshold-label').textContent = `門檻 ${state.threshold} cm`;
     $('distance').textContent = state.distance === null ? '--' : state.distance.toFixed(1);
     $('hero').classList.toggle('full-state', state.full);
-    $('status-title').textContent = state.full ? '垃圾桶已滿' : '垃圾桶尚有空間';
-    $('status-hint').textContent = state.full ? '請安排清理，避免垃圾溢出。' : '目前還有空間，可以繼續使用。';
-    $('dot').className = `dot ${state.full ? 'full' : 'good'}`;
+    $('status-title').textContent = !sensorEnabled ? '感測器尚未啟用' : (state.full ? '垃圾桶已滿' : '垃圾桶尚有空間');
+    $('status-hint').textContent = !sensorEnabled ? 'ECHO 安全鎖關閉；目前不進行測距。' : (state.full ? '請安排清理，避免垃圾溢出。' : '目前還有空間，可以繼續使用。');
+    $('dot').className = `dot ${!sensorEnabled ? '' : (state.full ? 'full' : 'good')}`;
     $('connection-label').textContent = source === 'demo' ? '展示模式' : '裝置已連線';
     $('device-status').textContent = source === 'demo' ? '展示資料' : '連線正常';
     const fill = state.distance === null ? 0 : Math.max(0, Math.min(100, (1 - state.distance / 40) * 100));
     $('meter-fill').style.width = `${fill}%`;
     $('last-update').textContent = clockText();
     $('activity-text').textContent = state.full ? '目前桶況：已滿' : '目前桶況：尚有空間';
-    if (oldFull === false && state.full && state.notify) sendNotification();
-    if (oldFull === null && state.full && state.notify) sendNotification();
+    if (sensorEnabled && oldFull === false && state.full && state.notify) sendNotification();
+    if (sensorEnabled && oldFull === null && state.full && state.notify) sendNotification();
   }
   function sendNotification() {
     toast('垃圾桶已滿，請安排清理');
@@ -79,12 +79,12 @@
     if (navigator.vibrate) navigator.vibrate([120, 70, 120]);
   }
   function parsePayload(data) {
-    if (data.sensor_enabled === false) throw new Error('ESP32 已連線，但 ECHO 安全鎖尚未啟用；感測器未測距');
+    if (data.sensor_enabled === false) return {distance:null,full:false,threshold:Number(data.threshold_cm ?? state.threshold),sensorEnabled:false};
     if (data.distance_cm === null) throw new Error('感測器尚無有效讀值');
     const distance = data.distance_cm ?? data.distance ?? data.distanceCm;
     const full = data.full ?? data.isFull ?? data.is_full ?? (Number.isFinite(Number(distance)) && Number(distance) <= Number(data.threshold_cm ?? state.threshold));
     if (typeof full !== 'boolean' || !Number.isFinite(Number(distance))) throw new Error('JSON 缺少距離或滿載狀態');
-    return {distance:Number(distance), full, threshold:Number(data.threshold_cm ?? state.threshold)};
+    return {distance:Number(distance), full, threshold:Number(data.threshold_cm ?? state.threshold), sensorEnabled:true};
   }
   $('ble-connect').addEventListener('click', async () => {
     try {
