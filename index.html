@@ -148,8 +148,24 @@
     window.dispatchEvent(new CustomEvent('bin-threshold-request', {detail:value}));
   });
   $('refresh').addEventListener('click', () => {
-    if (state.bleChar && state.bleDevice?.gatt?.connected) state.bleChar.readValue().then(v => render({...parsePayload(JSON.parse(new TextDecoder().decode(v))),source:'device'})).catch(err => toast(err.message));
-    else toast('請先用 BLE 連線');
+    const button = $('refresh');
+    button.disabled = true;
+    if (state.bleChar && state.bleDevice?.gatt?.connected) {
+      state.bleChar.readValue()
+        .then(v => { render({...parsePayload(JSON.parse(new TextDecoder().decode(v))),source:'device'}); toast('已更新裝置桶況'); })
+        .catch(err => toast(`BLE 讀取失敗：${err.message}`))
+        .finally(() => { button.disabled = false; });
+      return;
+    }
+    if (typeof window.refreshCloudBin !== 'function') {
+      button.disabled = false;
+      toast('Firebase 正在連線，請稍後再重新整理');
+      return;
+    }
+    window.refreshCloudBin()
+      .then(hasData => toast(hasData ? '已更新雲端桶況' : 'Firebase 尚無桶況資料'))
+      .catch(() => toast('雲端讀取失敗，請查看 Firebase 連線狀態'))
+      .finally(() => { button.disabled = false; });
   });
   $('notify-toggle').addEventListener('click', async () => {
     if (!('Notification' in window)) { toast('此瀏覽器不支援通知'); return; }
@@ -172,7 +188,7 @@
   import firebaseConfig from './firebase-config.js';
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
   import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-  import { getDatabase, ref, onValue, set, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
+  import { getDatabase, ref, onValue, get, set } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getDatabase(app);
@@ -185,6 +201,14 @@
       const data = snapshot.val();
       if (data) window.dispatchEvent(new CustomEvent('firebase-bin-status', {detail:data}));
     }, error => { cloudLabel.textContent = '讀取失敗'; console.error(error); });
+    window.refreshCloudBin = async () => {
+      cloudLabel.textContent = '讀取中';
+      const snapshot = await get(ref(db, `${root}/current`));
+      const data = snapshot.val();
+      if (data) window.dispatchEvent(new CustomEvent('firebase-bin-status', {detail:data}));
+      cloudLabel.textContent = data ? '已連線' : '尚無資料';
+      return Boolean(data);
+    };
     onValue(ref(db, `${root}/settings/fullDistanceCm`), snapshot => {
       const threshold = Number(snapshot.val());
       if (Number.isFinite(threshold) && threshold >= 2 && threshold <= 100) {
