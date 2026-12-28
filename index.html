@@ -44,7 +44,7 @@
     <h2 id="status-title">等待裝置資料</h2><p class="hint" id="status-hint">連接 ESP32 後會在這裡顯示桶況</p>
     <div class="hero-bottom"><div><div class="distance-label">感測器距離</div><div class="distance"><span id="distance">--</span> <small>cm</small></div></div><div><div class="distance-label" style="text-align:right;margin-bottom:8px">接近滿載門檻</div><div class="meter"><span id="meter-fill"></span></div></div></div>
   </section>
-  <section class="grid"><div class="card"><span class="card-icon">◷</span><div class="card-label">最後更新</div><div class="card-value" id="last-update">尚無資料</div><div class="card-sub">即時同步</div></div><div class="card"><span class="card-icon">⌁</span><div class="card-label">裝置連線</div><div class="card-value" id="device-status"><span class="signal"></span>等待連線</div><div class="card-sub">ESP32 智慧垃圾桶</div></div><div class="card"><span class="card-icon">☁</span><div class="card-label">Firebase 雲端</div><div class="card-value" id="cloud-status">連線中…</div><div class="card-sub">狀態與使用率同步</div></div></section>
+  <section class="grid"><div class="card"><span class="card-icon">◷</span><div class="card-label">最後更新</div><div class="card-value" id="last-update">尚無資料</div><div class="card-sub" id="last-update-hint">等待桶況資料</div></div><div class="card"><span class="card-icon">⌁</span><div class="card-label">裝置連線</div><div class="card-value" id="device-status"><span class="signal"></span>等待連線</div><div class="card-sub">ESP32 智慧垃圾桶</div></div><div class="card"><span class="card-icon">☁</span><div class="card-label">Firebase 雲端</div><div class="card-value" id="cloud-status">連線中…</div><div class="card-sub">狀態與使用率同步</div></div></section>
   <section class="notify-card"><div class="bell">♧</div><div class="notify-copy"><div class="notify-title">滿載通知</div><div class="notify-sub" id="notify-text">開啟後，桶況變成滿載時送出瀏覽器通知</div></div><button class="toggle" id="notify-toggle" aria-label="開啟通知"><span></span></button></section>
   <div class="section-head"><strong>裝置設定</strong><span>BLE 直連</span></div>
   <section class="connection"><p>連上 ESP32 後可即時接收桶況，並調整垃圾桶滿載判斷距離。設定會儲存在 ESP32。</p><div class="input-row"><button class="button" id="ble-connect" style="min-height:42px">用 BLE 連線</button><button class="ghost" id="disconnect">中斷連線</button></div><div style="margin-top:14px"><label for="threshold-input" class="card-label">滿載判斷門檻（2–100 cm）</label><div class="input-row" style="margin-top:7px"><input id="threshold-input" type="number" min="2" max="100" step="0.5" value="10" inputmode="decimal" aria-label="滿載判斷門檻，公分"><button class="button" id="save-threshold">儲存門檻</button></div><div class="card-sub" id="threshold-hint" style="margin-top:7px">距離小於或等於門檻時判定為滿載</div></div><div class="demo-row"><button class="ghost" id="demo-space">預覽有空間</button><button class="ghost" id="demo-full">預覽滿載通知</button></div><div class="activity"><span id="activity-text">尚未連線到裝置</span><b id="threshold-label">門檻 10 cm</b></div></section>
@@ -53,7 +53,7 @@
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const state = { full: null, distance: null, source: 'none', notify: false, threshold: 10, bleDevice: null, bleChar: null };
+  const state = { full: null, distance: null, source: 'none', notify: false, threshold: 10, bleDevice: null, bleChar: null, updatedAtMs: 0 };
   $('threshold-label').textContent = `門檻 ${state.threshold} cm`;
 
   function toast(message) {
@@ -61,7 +61,7 @@
     clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').classList.remove('show'), 2600);
   }
   function clockText(date = new Date()) { return date.toLocaleTimeString('zh-TW', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }
-  function render({distance, full, threshold, sensorEnabled = true, source = state.source, error = false}) {
+  function render({distance, full, threshold, sensorEnabled = true, source = state.source, updatedAt, error = false}) {
     const oldFull = state.full;
     state.source = source;
     if (error) {
@@ -83,10 +83,19 @@
     $('device-status').textContent = source === 'demo' ? '展示資料' : (source === 'cloud' ? '雲端資料更新' : '連線正常');
     const fill = state.distance === null ? 0 : Math.max(0, Math.min(100, (1 - state.distance / 40) * 100));
     $('meter-fill').style.width = `${fill}%`;
-    $('last-update').textContent = clockText();
+    const timestamp = Number(updatedAt);
+    state.updatedAtMs = source === 'cloud' && Number.isFinite(timestamp) && timestamp > 0 ? timestamp : Date.now();
+    $('last-update').textContent = clockText(new Date(state.updatedAtMs));
+    updateFreshnessHint();
     $('activity-text').textContent = state.full === null ? '感測器尚未啟用' : (state.full ? '目前桶況：已滿' : '目前桶況：尚有空間');
     if (sensorEnabled && oldFull === false && state.full && state.notify) sendNotification();
     if (sensorEnabled && oldFull === null && state.full && state.notify) sendNotification();
+  }
+  function updateFreshnessHint() {
+    const ageSeconds = Math.max(0, Math.floor((Date.now() - state.updatedAtMs) / 1000));
+    const stale = state.source === 'cloud' && ageSeconds > 10;
+    $('last-update-hint').textContent = stale ? `裝置資料已延遲 ${ageSeconds} 秒` : (state.source === 'cloud' ? 'Firebase 即時同步' : '裝置資料已更新');
+    if (state.source === 'cloud') $('device-status').textContent = stale ? '資料延遲' : '雲端資料更新';
   }
   function sendNotification() {
     toast('垃圾桶已滿，請安排清理');
@@ -101,15 +110,16 @@
     const distance = data.distance_cm ?? data.distance ?? data.distanceCm;
     const full = data.full ?? data.isFull ?? data.is_full ?? (Number.isFinite(Number(distance)) && Number(distance) <= Number(data.threshold_cm ?? state.threshold));
     if (typeof full !== 'boolean' || !Number.isFinite(Number(distance))) throw new Error('JSON 缺少距離或滿載狀態');
-    return {distance:Number(distance), full, threshold:Number(data.threshold_cm ?? state.threshold), sensorEnabled:true};
+    return {distance:Number(distance), full, threshold:Number(data.threshold_cm ?? state.threshold), sensorEnabled:true, updatedAt:data.updated_at};
   }
   window.addEventListener('firebase-bin-status', event => {
     const data = event.detail;
     const sensorEnabled = data.sensor_enabled !== false && data.distance_cm != null;
     const distance = sensorEnabled ? Number(data.distance_cm) : null;
     const threshold = Number(data.threshold_cm ?? state.threshold);
-    render({distance,full:sensorEnabled ? Boolean(data.full ?? (distance <= threshold)) : false,threshold,sensorEnabled,source:'cloud'});
+    render({distance,full:sensorEnabled ? Boolean(data.full ?? (distance <= threshold)) : false,threshold,sensorEnabled,source:'cloud',updatedAt:data.updated_at});
   });
+  setInterval(() => { if (state.updatedAtMs) updateFreshnessHint(); }, 1000);
   $('ble-connect').addEventListener('click', async () => {
     try {
       if (!navigator.bluetooth) throw new Error('此瀏覽器不支援 Web Bluetooth，請用 Android Chrome 或桌面 Chrome/Edge 的 HTTPS 網頁');
