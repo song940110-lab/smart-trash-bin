@@ -44,7 +44,7 @@
     <h2 id="status-title">等待裝置資料</h2><p class="hint" id="status-hint">連接 ESP32 後會在這裡顯示桶況</p>
     <div class="hero-bottom"><div><div class="distance-label">感測器距離</div><div class="distance"><span id="distance">--</span> <small>cm</small></div></div><div><div class="distance-label" style="text-align:right;margin-bottom:8px">接近滿載門檻</div><div class="meter"><span id="meter-fill"></span></div></div></div>
   </section>
-  <section class="grid"><div class="card"><span class="card-icon">◷</span><div class="card-label">最後更新</div><div class="card-value" id="last-update">尚無資料</div><div class="card-sub" id="last-update-hint">等待桶況資料</div></div><div class="card"><span class="card-icon">⌁</span><div class="card-label">裝置連線</div><div class="card-value" id="device-status"><span class="signal"></span>等待連線</div><div class="card-sub">ESP32 智慧垃圾桶</div></div><div class="card"><span class="card-icon">☁</span><div class="card-label">Firebase 雲端</div><div class="card-value" id="cloud-status">連線中…</div><div class="card-sub">狀態與使用率同步</div></div></section>
+  <section class="grid"><div class="card"><span class="card-icon">◷</span><div class="card-label">最後更新</div><div class="card-value" id="last-update">尚無資料</div><div class="card-sub" id="last-update-hint">等待桶況資料</div></div><div class="card"><span class="card-icon">⌁</span><div class="card-label">裝置連線</div><div class="card-value" id="device-status"><span class="signal"></span>等待連線</div><div class="card-sub">ESP32 智慧垃圾桶</div></div><div class="card"><span class="card-icon">☁</span><div class="card-label">Firebase 雲端</div><div class="card-value" id="cloud-status">網頁連線中…</div><div class="card-sub">此狀態表示網頁已連雲端；裝置上傳時間看「最後更新」</div></div></section>
   <section class="notify-card"><div class="bell">♧</div><div class="notify-copy"><div class="notify-title">滿載通知</div><div class="notify-sub" id="notify-text">開啟後，桶況變成滿載時送出瀏覽器通知</div></div><button class="toggle" id="notify-toggle" aria-label="開啟通知"><span></span></button></section>
   <div class="section-head"><strong>裝置設定</strong><span>BLE 直連</span></div>
   <section class="connection"><p>連上 ESP32 後可即時接收桶況，並調整垃圾桶滿載判斷距離。設定會儲存在 ESP32。</p><div class="input-row"><button class="button" id="ble-connect" style="min-height:42px">用 BLE 連線</button><button class="ghost" id="disconnect">中斷連線</button></div><div style="margin-top:14px"><label for="threshold-input" class="card-label">滿載判斷門檻（2–100 cm）</label><div class="input-row" style="margin-top:7px"><input id="threshold-input" type="number" min="2" max="100" step="0.5" value="10" inputmode="decimal" aria-label="滿載判斷門檻，公分"><button class="button" id="save-threshold">儲存門檻</button></div><div class="card-sub" id="threshold-hint" style="margin-top:7px">距離小於或等於門檻時判定為滿載</div></div><div class="demo-row"><button class="ghost" id="demo-space">預覽有空間</button><button class="ghost" id="demo-full">預覽滿載通知</button></div><div class="activity"><span id="activity-text">尚未連線到裝置</span><b id="threshold-label">門檻 10 cm</b></div></section>
@@ -206,17 +206,17 @@
   const cloudLabel = document.getElementById('cloud-status');
   try {
     await signInAnonymously(auth);
-    cloudLabel.textContent = '已連線';
+    cloudLabel.textContent = '網頁已連線';
     onValue(ref(db, `${root}/current`), snapshot => {
       const data = snapshot.val();
       if (data) window.dispatchEvent(new CustomEvent('firebase-bin-status', {detail:data}));
-    }, error => { cloudLabel.textContent = '讀取失敗'; console.error(error); });
+    }, error => { cloudLabel.textContent = '網頁讀取失敗'; console.error(error); });
     window.refreshCloudBin = async () => {
       cloudLabel.textContent = '讀取中';
       const snapshot = await get(ref(db, `${root}/current`));
       const data = snapshot.val();
       if (data) window.dispatchEvent(new CustomEvent('firebase-bin-status', {detail:data}));
-      cloudLabel.textContent = data ? '已連線' : '尚無資料';
+      cloudLabel.textContent = data ? '網頁已連線' : '尚無裝置資料';
       return Boolean(data);
     };
     onValue(ref(db, `${root}/settings/fullDistanceCm`), snapshot => {
